@@ -45,6 +45,11 @@
       "matchPackageNames": ["@mbrevda/**", "react-image"],
       "groupName": "mbrevda packages",
       "minimumReleaseAge": null
+    },
+    {
+      "description": "The npm package does not name its repository, which Renovate needs to find the release notes",
+      "matchPackageNames": ["@mbrevda/tooling-configs"],
+      "sourceUrl": "https://github.com/mbrevda/tooling-configs"
     }
   ]
 }

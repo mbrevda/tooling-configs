@@ -8,17 +8,8 @@
     "oxlint",
     "oxlint-config"
   ],
-  "homepage": "https://github.com/mbrevda/tooling-configs/tree/main/packages/tooling-configs#readme",
-  "bugs": {
-    "url": "https://github.com/mbrevda/tooling-configs/issues"
-  },
   "license": "MIT",
   "author": "Moshe Brevda",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/mbrevda/tooling-configs.git",
-    "directory": "packages/tooling-configs"
-  },
   "files": [
     "dist"
   ],
