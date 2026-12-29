@@ -23,7 +23,7 @@ Automatic updates are merged directly from the Renovate branch into the default 
 
 ## oxlint and oxfmt
 
-The shared settings are published to npm as [`@mbrevda/oxc-config`](packages/oxc-config/README.md).
+The shared settings are published to npm as [`@mbrevda/tooling-configs`](packages/tooling-configs/README.md).
 
 ## Development
 
@@ -41,7 +41,7 @@ Each push to a branch of this repository publishes a preview package to [pkg.pr.
 
 ## Releases
 
-A push to `main` that changes `packages/oxc-config` outside its tests publishes a new version to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), then creates a Git tag and a GitHub release.
+A push to `main` that changes `packages/tooling-configs` outside its tests publishes a new version to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), then creates a Git tag and a GitHub release.
 
 Renovate updates `oxlint`, `oxfmt`, and `tsrs` together, once a week on Tuesday, and merges non-major updates when CI passes. Apart from security updates, the Oxc updates lead to at most one release a week, and non-major ones need no manual step.
 

@@ -1,4 +1,4 @@
-import {base, mergeConfigs, node} from '@mbrevda/oxc-config/oxlint'
+import {base, mergeConfigs, node} from '@mbrevda/tooling-configs/oxlint'
 
 export default mergeConfigs(base, node, {
   ignorePatterns: ['**/dist/**'],

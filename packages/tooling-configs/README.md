@@ -1,9 +1,9 @@
-# @mbrevda/oxc-config
+# @mbrevda/tooling-configs
 
 Shared settings for [oxlint](https://oxc.rs/docs/guide/usage/linter) and [oxfmt](https://oxc.rs/docs/guide/usage/formatter). The package depends on exact versions of `oxlint`, `oxfmt`, and `tsrs`, the type-aware backend, so a project does not install them separately.
 
 ```sh
-npm install --save-dev --save-exact @mbrevda/oxc-config
+npm install --save-dev --save-exact @mbrevda/tooling-configs
 ```
 
 ## oxlint
@@ -11,7 +11,7 @@ npm install --save-dev --save-exact @mbrevda/oxc-config
 `oxlint.config.ts` merges the configs that the project needs with its own settings:
 
 ```ts
-import {base, mergeConfigs, node} from '@mbrevda/oxc-config/oxlint'
+import {base, mergeConfigs, node} from '@mbrevda/tooling-configs/oxlint'
 
 export default mergeConfigs(base, node, {ignorePatterns: ['dist/**']})
 ```
@@ -24,20 +24,20 @@ export default mergeConfigs(base, node, {ignorePatterns: ['dist/**']})
 
 `mergeConfigs` joins lists such as `overrides`, and a later rule replaces an earlier rule with the same name. The `extends` option is not a substitute, because oxlint 1.99 ignores the `env`, `globals`, and `ignorePatterns` of an extended config.
 
-`base` also enforces a brace style through a plugin, which is exported separately as `@mbrevda/oxc-config/braces`.
+`base` also enforces a brace style through a plugin, which is exported separately as `@mbrevda/tooling-configs/braces`.
 
 ## oxfmt
 
 `oxfmt.config.ts` exports the shared format:
 
 ```ts
-export {default} from '@mbrevda/oxc-config/oxfmt'
+export {default} from '@mbrevda/tooling-configs/oxfmt'
 ```
 
 A project with its own settings spreads the shared format into its config:
 
 ```ts
-import config from '@mbrevda/oxc-config/oxfmt'
+import config from '@mbrevda/tooling-configs/oxfmt'
 
 export default {...config, ignorePatterns: ['dist/**']}
 ```

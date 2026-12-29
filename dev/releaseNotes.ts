@@ -127,8 +127,8 @@ if (import.meta.main) {
     '--format=- %s (%h)',
     previous ? `${previous}..HEAD` : 'HEAD',
     '--',
-    'packages/oxc-config',
-    ':!packages/oxc-config/tests',
+    'packages/tooling-configs',
+    ':!packages/tooling-configs/tests',
   )
   const before = previous ? await dependenciesAt(previous) : {}
   console.log(await releaseNotes(commits, before, await dependenciesAt('HEAD')))

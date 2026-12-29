@@ -58,8 +58,8 @@ if (import.meta.main) {
       '--format=%B',
       `${latest}..HEAD`,
       '--',
-      'packages/oxc-config',
-      ':!packages/oxc-config/tests',
+      'packages/tooling-configs',
+      ':!packages/tooling-configs/tests',
     ])
     const commits = stdout.split('\0').filter(Boolean)
     const before = await dependenciesAt(latest)

@@ -7,7 +7,7 @@ type Versions = Record<string, string>
 async function dependenciesAt(commit: string): Promise<Versions> {
   const {stdout} = await promisify(execFile)('git', [
     'show',
-    `${commit}:packages/oxc-config/package.json`,
+    `${commit}:packages/tooling-configs/package.json`,
   ])
   const manifest: {dependencies: Versions} = JSON.parse(stdout)
   return manifest.dependencies

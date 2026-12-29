@@ -3,7 +3,7 @@
   "extends": ["github>mbrevda/tooling-configs"],
   "packageRules": [
     {
-      "description": "Toolchain updates are limited to one a week, because each merged update publishes @mbrevda/oxc-config. The day is Tuesday, because Oxc releases on Mondays and a release is seven days old by the Tuesday of the next week",
+      "description": "Toolchain updates are limited to one a week, because each merged update publishes @mbrevda/tooling-configs. The day is Tuesday, because Oxc releases on Mondays and a release is seven days old by the Tuesday of the next week",
       "matchPackageNames": ["oxlint", "oxfmt", "tsrs"],
       "schedule": ["before 6am on tuesday"]
     },
