@@ -1,0 +1,42 @@
+{
+  "name": "@mbrevda/oxc-config",
+  "version": "0.0.0",
+  "description": "Shared oxlint and oxfmt configuration, with the matching Oxc toolchain",
+  "keywords": [
+    "oxc",
+    "oxfmt",
+    "oxlint",
+    "oxlint-config"
+  ],
+  "homepage": "https://github.com/mbrevda/tooling-configs/tree/main/packages/oxc-config#readme",
+  "bugs": {
+    "url": "https://github.com/mbrevda/tooling-configs/issues"
+  },
+  "license": "MIT",
+  "author": "Moshe Brevda",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mbrevda/tooling-configs.git",
+    "directory": "packages/oxc-config"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    "./braces": "./dist/braces.js",
+    "./oxfmt": "./dist/oxfmt.js",
+    "./oxlint": "./dist/oxlint.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "tsrs": "7.1.0"
+  }
+}

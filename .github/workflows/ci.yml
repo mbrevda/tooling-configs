@@ -1,0 +1,88 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  oxc:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # A GitHub deployment links each preview package on its pull request.
+      deployments: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      # Renovate is in its own workspace, because only the `renovate` job needs it.
+      - run: npm ci --workspace packages/oxc-config --include-workspace-root
+
+      - name: format, lint and type check
+        run: npm run check
+
+      - run: npm run test:oxc
+
+      # pkg.pr.new hosts the package of each commit. Its GitHub App identifies
+      # the run, so no token is needed. A fork does not have the app, so a push
+      # from a fork publishes nothing.
+      - name: start the package deployment
+        id: deployment
+        if: ${{ github.repository == 'mbrevda/tooling-configs' }}
+        uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2.0.8
+        with:
+          token: ${{ github.token }}
+          environment: NPM preview (${{ github.ref_name }})
+          initial-status: in_progress
+          transient-environment: true
+
+      - name: pack a preview package
+        if: ${{ github.repository == 'mbrevda/tooling-configs' }}
+        working-directory: packages/oxc-config
+        run: |
+          npm version --no-git-tag-version --no-workspaces-update "0.0.0-$GITHUB_SHA"
+          npm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: publish the preview package
+        id: package
+        if: ${{ github.repository == 'mbrevda/tooling-configs' }}
+        run: |
+          npm exec -- pkg-pr-new publish --comment=off --json "$RUNNER_TEMP/pkg-pr-new.json" \
+            "$RUNNER_TEMP/mbrevda-oxc-config-0.0.0-$GITHUB_SHA.tgz"
+          url=$(jq -r '.packages[0].url // empty' "$RUNNER_TEMP/pkg-pr-new.json")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: finish the package deployment
+        if: ${{ always() && steps.deployment.outputs.deployment_id }}
+        uses: chrnorm/deployment-status@6df8d036fd2fee9eb82936733953da1f8382b41e # v2.0.4
+        with:
+          token: ${{ github.token }}
+          deployment-id: ${{ steps.deployment.outputs.deployment_id }}
+          state: ${{ job.status == 'success' && 'success' || 'failure' }}
+          environment-url: ${{ steps.package.outputs.url }}
+
+  renovate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: validate the preset
+        run: npm run test:renovate

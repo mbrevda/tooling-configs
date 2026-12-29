@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for the mbrevda repositories",
+  "extends": [
+    "config:recommended",
+    ":pinAllExceptPeerDependencies",
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "minimumReleaseAge": "7 days",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "packageRules": [
+    {
+      "description": "A major version in .node-version stays a major version",
+      "matchManagers": ["nodenv"],
+      "rangeStrategy": "auto"
+    },
+    {
+      "description": "Non-major development dependencies are merged automatically, because they are not shipped",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "devDependencies (non-major)",
+      "automerge": true
+    },
+    {
+      "description": "GitHub Actions updates are merged automatically, because they affect only CI",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions",
+      "automerge": true
+    },
+    {
+      "description": "Oxc packages are updated in one pull request",
+      "matchPackageNames": ["oxlint", "oxfmt", "oxlint-tsgolint", "tsrs"],
+      "groupName": "oxc toolchain"
+    }
+  ]
+}

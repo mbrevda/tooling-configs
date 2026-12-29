@@ -1,0 +1,12 @@
+{
+  "name": "renovate-config",
+  "private": true,
+  "description": "Validates the Renovate preset in the repository root",
+  "license": "MIT",
+  "scripts": {
+    "test": "cd ../.. && renovate-config-validator --strict --no-global default.json renovate.json"
+  },
+  "devDependencies": {
+    "renovate": "45.47.6"
+  }
+}

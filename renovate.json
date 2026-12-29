@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>mbrevda/tooling-configs"],
+  "packageRules": [
+    {
+      "description": "A merged toolchain update publishes @mbrevda/oxc-config",
+      "matchPackageNames": ["oxlint", "oxfmt", "tsrs"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
+      "description": "Renovate is updated weekly, because it has several releases a day",
+      "matchPackageNames": ["renovate"],
+      "groupName": "renovate",
+      "schedule": ["before 6am on monday"]
+    }
+  ]
+}
