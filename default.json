@@ -9,6 +9,8 @@
   ],
   "minimumReleaseAge": "7 days",
   "automergeType": "branch",
+  "npmrc": "min-release-age-exclude[]=@mbrevda/*\nmin-release-age-exclude[]=react-image\n",
+  "npmrcMerge": true,
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
@@ -37,6 +39,12 @@
       "description": "Oxc packages are updated in one pull request",
       "matchPackageNames": ["oxlint", "oxfmt", "oxlint-tsgolint", "tsrs"],
       "groupName": "oxc toolchain"
+    },
+    {
+      "description": "The mbrevda packages are updated immediately. They are grouped in their own branch, because npm applies one age limit to all the packages in an install. In the other branches, `npmrc` exempts them from that limit",
+      "matchPackageNames": ["@mbrevda/**", "react-image"],
+      "groupName": "mbrevda packages",
+      "minimumReleaseAge": null
     }
   ]
 }

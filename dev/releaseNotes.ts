@@ -1,10 +1,8 @@
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
+import {type Versions, dependenciesAt} from '#dev/dependencies.ts'
 
-type Versions = Record<string, string>
 type Release = {body: string | null; html_url: string}
-
-const MANIFEST = 'packages/oxc-config/package.json'
 
 /** The repository and the tag prefix of the releases of each Oxc package. */
 const upstream = new Map([
@@ -121,14 +119,7 @@ async function git(...args: string[]): Promise<string> {
   return stdout.trim()
 }
 
-async function dependenciesAt(commit: string): Promise<Versions> {
-  const manifest: {dependencies: Versions} = JSON.parse(
-    await git('show', `${commit}:${MANIFEST}`),
-  )
-  return manifest.dependencies
-}
-
-// The argument is the source commit of the previous release, if there is one.
+// The argument is the tag of the previous release, if there is one.
 if (import.meta.main) {
   const [previous] = process.argv.slice(2)
   const commits = await git(

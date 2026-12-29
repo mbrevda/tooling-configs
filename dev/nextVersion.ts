@@ -1,39 +1,73 @@
 import {execFile} from 'node:child_process'
-import {readFile} from 'node:fs/promises'
 import {promisify} from 'node:util'
+import {type Versions, dependenciesAt} from '#dev/dependencies.ts'
 
-/** The number of releases that fit between two oxlint patch versions. */
-const REVISIONS = 1000
+const levels = ['patch', 'minor', 'major'] as const
+type Level = (typeof levels)[number]
 
-/**
- * The next version of `@mbrevda/oxc-config`, which has the major and minor
- * versions of oxlint. The patch version is the oxlint patch times 1000, plus the
- * number of earlier releases for the same oxlint version. oxlint 1.99.0 gives
- * 1.99.0, then 1.99.1, and oxlint 1.99.1 gives 1.99.1000.
- */
-function nextVersion(oxlint: string, tags: string[]): string {
-  const match = /^(?<minor>\d+\.\d+)\.(?<patch>\d+)$/u.exec(oxlint)
-  if (!match?.groups) throw new Error(`Not a stable oxlint version: ${oxlint}`)
-  const {minor, patch} = match.groups
-  const first = Number(patch) * REVISIONS
-  const prefix = `v${minor}.`
-  const used = tags
-    .filter((tag) => tag.startsWith(prefix))
-    .map((tag) => Number(tag.slice(prefix.length)))
-    .filter((number) => number >= first && number < first + REVISIONS)
-  const next = Math.max(first - 1, ...used) + 1
-  if (next >= first + REVISIONS) {
-    throw new Error(`No revision is left for oxlint ${oxlint}`)
-  }
-  return `${minor}.${next}`
+function parse(version: string): [number, number, number] {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/u.exec(version)
+  if (!match) throw new Error(`Not a stable version: ${version}`)
+  return [Number(match[1]), Number(match[2]), Number(match[3])]
 }
 
+/** The first part of the version that differs, also for a 0.x version. */
+function dependencyLevel(from: string, to: string): Level {
+  const [oldMajor, oldMinor] = parse(from)
+  const [major, minor] = parse(to)
+  if (major !== oldMajor) return 'major'
+  return minor === oldMinor ? 'patch' : 'minor'
+}
+
+/** The level of a commit message in the Conventional Commits format. */
+function commitLevel(message: string): Level {
+  if (/^\w+(?:\([^)]*\))?!:|^BREAKING[ -]CHANGE:/mu.test(message)) {
+    return 'major'
+  }
+  return /^feat(?:\([^)]*\))?:/u.test(message) ? 'minor' : 'patch'
+}
+
+/**
+ * The next version of the package. The largest change since the last release
+ * raises the version once, however many packages and commits changed.
+ */
+function nextVersion(
+  last: string,
+  before: Versions,
+  after: Versions,
+  commits: string[],
+): string {
+  const found = new Set<Level>(commits.map((message) => commitLevel(message)))
+  for (const [name, to] of Object.entries(after)) {
+    const from = before[name]
+    if (from && from !== to) found.add(dependencyLevel(from, to))
+  }
+  const [major, minor, patch] = parse(last)
+  if (found.has('major')) return `${major + 1}.0.0`
+  if (found.has('minor')) return `${major}.${minor + 1}.0`
+  return `${major}.${minor}.${patch + 1}`
+}
+
+// The argument is the tag of the last release, if there is one.
 if (import.meta.main) {
-  const manifest: {dependencies: {oxlint: string}} = JSON.parse(
-    await readFile('packages/oxc-config/package.json', 'utf8'),
-  )
-  const {stdout} = await promisify(execFile)('git', ['tag', '--list'])
-  console.log(nextVersion(manifest.dependencies.oxlint, stdout.split('\n')))
+  const [latest] = process.argv.slice(2)
+  if (latest) {
+    const {stdout} = await promisify(execFile)('git', [
+      'log',
+      '-z',
+      '--format=%B',
+      `${latest}..HEAD`,
+      '--',
+      'packages/oxc-config',
+      ':!packages/oxc-config/tests',
+    ])
+    const commits = stdout.split('\0').filter(Boolean)
+    const before = await dependenciesAt(latest)
+    const after = await dependenciesAt('HEAD')
+    console.log(nextVersion(latest.slice(1), before, after, commits))
+  } else {
+    console.log('1.0.0')
+  }
 }
 
 export {nextVersion}
