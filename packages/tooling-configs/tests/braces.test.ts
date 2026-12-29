@@ -1,4 +1,4 @@
-import plugin from '@mbrevda/oxc-config/braces'
+import plugin from '@mbrevda/tooling-configs/braces'
 import {describe, test} from 'node:test'
 import {RuleTester} from 'oxlint/plugins-dev'
 

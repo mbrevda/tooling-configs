@@ -1,1 +1,1 @@
-export {default} from '@mbrevda/oxc-config/oxfmt'
+export {default} from '@mbrevda/tooling-configs/oxfmt'

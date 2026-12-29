@@ -27,7 +27,7 @@ jobs:
           cache: npm
 
       # Renovate is in its own workspace, because only the `renovate` job needs it.
-      - run: npm ci --workspace packages/oxc-config --include-workspace-root
+      - run: npm ci --workspace packages/tooling-configs --include-workspace-root
 
       - name: format, lint and type check
         run: npm run check
@@ -49,7 +49,7 @@ jobs:
 
       - name: pack a preview package
         if: ${{ github.repository == 'mbrevda/tooling-configs' }}
-        working-directory: packages/oxc-config
+        working-directory: packages/tooling-configs
         run: |
           npm version --no-git-tag-version --no-workspaces-update "0.0.0-$GITHUB_SHA"
           npm pack --pack-destination "$RUNNER_TEMP"
@@ -59,7 +59,7 @@ jobs:
         if: ${{ github.repository == 'mbrevda/tooling-configs' }}
         run: |
           npm exec -- pkg-pr-new publish --comment=off --json "$RUNNER_TEMP/pkg-pr-new.json" \
-            "$RUNNER_TEMP/mbrevda-oxc-config-0.0.0-$GITHUB_SHA.tgz"
+            "$RUNNER_TEMP/mbrevda-tooling-configs-0.0.0-$GITHUB_SHA.tgz"
           url=$(jq -r '.packages[0].url // empty' "$RUNNER_TEMP/pkg-pr-new.json")
           echo "url=$url" >> "$GITHUB_OUTPUT"
 

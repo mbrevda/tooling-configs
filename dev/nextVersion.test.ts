@@ -2,28 +2,36 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {nextVersion} from '#dev/nextVersion.ts'
 
-test('the first release has the oxlint version', () => {
-  assert.equal(nextVersion('1.100.0', ['', 'v1.99.0', 'v1.99.1']), '1.100.0')
+const before = {oxfmt: '0.84.0', oxlint: '1.99.0', tsrs: '7.1.0'}
+
+test('the largest update raises the version once', () => {
+  const commits = ['fix(deps): update oxc toolchain']
+  const patch = {...before, oxlint: '1.99.1', tsrs: '7.1.1'}
+  const minor = {...patch, oxfmt: '0.86.0'}
+  const major = {...minor, tsrs: '8.0.0'}
+  assert.equal(nextVersion('1.2.3', before, patch, commits), '1.2.4')
+  assert.equal(nextVersion('1.2.3', before, minor, commits), '1.3.0')
+  assert.equal(nextVersion('1.2.3', before, major, commits), '2.0.0')
 })
 
-test('a second release for the same oxlint version adds a revision', () => {
-  assert.equal(nextVersion('1.99.0', ['v1.99.0']), '1.99.1')
-  assert.equal(nextVersion('1.99.0', ['v1.99.9', 'v1.99.10']), '1.99.11')
+test('a change to the settings uses the type of its commit', () => {
+  const cases: [string, string[]][] = [
+    ['1.2.4', ['fix: correct a rule', 'docs: explain']],
+    ['1.3.0', ['fix: correct a rule', 'feat: add a rule']],
+    ['2.0.0', ['feat(react)!: remove a config', 'fix: correct a rule']],
+    ['2.0.0', ['fix: correct a rule\n\nBREAKING CHANGE: renamed']],
+  ]
+  for (const [version, commits] of cases) {
+    assert.equal(nextVersion('1.2.3', before, before, commits), version)
+  }
 })
 
-test('an oxlint patch is newer than each revision before it', () => {
-  assert.equal(nextVersion('1.99.1', ['v1.99.0', 'v1.99.1']), '1.99.1000')
-  assert.equal(nextVersion('1.99.1', ['v1.99.1000']), '1.99.1001')
+test('an update and a change to the settings raise the version once', () => {
+  const after = {...before, oxlint: '1.100.0'}
+  assert.equal(nextVersion('1.2.3', before, after, ['feat: a rule']), '1.3.0')
 })
 
-test('a similar minor version is not counted', () => {
-  assert.equal(nextVersion('1.9.0', ['v1.99.0', 'v1.90.3']), '1.9.0')
-})
-
-test('a prerelease of oxlint is refused', () => {
-  assert.throws(() => nextVersion('2.0.0-beta.1', []), /Not a stable/u)
-})
-
-test('a version without a free revision is refused', () => {
-  assert.throws(() => nextVersion('1.99.0', ['v1.99.999']), /No revision/u)
+test('a prerelease is refused', () => {
+  const after = {...before, oxlint: '2.0.0-beta.1'}
+  assert.throws(() => nextVersion('1.2.3', before, after, []), /Not a stable/u)
 })

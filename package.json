@@ -10,11 +10,11 @@
     "#dev/*": "./dev/*"
   },
   "scripts": {
-    "build": "npm run build --workspace packages/oxc-config",
+    "build": "npm run build --workspace packages/tooling-configs",
     "check": "npm run build && oxfmt --check && oxlint",
     "check:fix": "npm run build && oxlint --fix --fix-suggestions && oxfmt --write",
     "test": "npm run test:oxc && npm run test:renovate",
-    "test:oxc": "npm run build && node --test \"dev/**/*.test.ts\" \"packages/oxc-config/tests/**/*.test.ts\"",
+    "test:oxc": "npm run build && node --test \"dev/**/*.test.ts\" \"packages/tooling-configs/tests/**/*.test.ts\"",
     "test:renovate": "npm test --workspace packages/renovate-config"
   },
   "devDependencies": {

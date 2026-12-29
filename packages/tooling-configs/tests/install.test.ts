@@ -20,9 +20,9 @@ wait();
 
 export {chosen};
 `,
-  'oxfmt.config.ts': `export {default} from '@mbrevda/oxc-config/oxfmt'
+  'oxfmt.config.ts': `export {default} from '@mbrevda/tooling-configs/oxfmt'
 `,
-  'oxlint.config.ts': `import {base, mergeConfigs, node} from '@mbrevda/oxc-config/oxlint'
+  'oxlint.config.ts': `import {base, mergeConfigs, node} from '@mbrevda/tooling-configs/oxlint'
 
 export default mergeConfigs(base, node)
 `,
@@ -58,7 +58,7 @@ describe('a project that installs the packed package', () => {
   let project = ''
 
   before(async () => {
-    project = await mkdtemp(path.join(tmpdir(), 'oxc-config-'))
+    project = await mkdtemp(path.join(tmpdir(), 'tooling-configs-'))
     await Promise.all(
       Object.entries(files).map(async ([name, content]) => {
         await writeFile(path.join(project, name), content)

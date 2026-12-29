@@ -1,4 +1,4 @@
-import {base, mergeConfigs, node, react} from '@mbrevda/oxc-config/oxlint'
+import {base, mergeConfigs, node, react} from '@mbrevda/tooling-configs/oxlint'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 
