@@ -2,9 +2,19 @@
 
 Shared settings for [oxlint](https://oxc.rs/docs/guide/usage/linter) and [oxfmt](https://oxc.rs/docs/guide/usage/formatter). The package depends on exact versions of `oxlint`, `oxfmt`, and `tsrs`, the type-aware backend, so a project does not install them separately.
 
+The versions are listed on the [releases page](https://github.com/mbrevda/tooling-configs/releases), and each one is installed from its Git tag:
+
 ```sh
-npm install --save-dev --save-exact @mbrevda/oxc-config
+npm install --save-dev github:mbrevda/tooling-configs#v1.99.0
 ```
+
+npm 12 refuses Git dependencies by default. This line in the `.npmrc` of the project allows the ones that its own `package.json` lists:
+
+```ini
+allow-git=root
+```
+
+Renovate finds new versions from the tags.
 
 ## oxlint
 

@@ -1,7 +1,7 @@
 name: Release
 
 # Each push to main that changes the published files of @mbrevda/oxc-config
-# publishes a new version. An Oxc update from Renovate is such a push.
+# releases a new version as a Git tag. An Oxc update from Renovate is such a push.
 on:
   push:
     branches: [main]
@@ -16,14 +16,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
     if: ${{ github.repository == 'mbrevda/tooling-configs' && github.ref == 'refs/heads/main' }}
     permissions:
       # Makes the tag and the GitHub release.
       contents: write
-      # npm trusted publishing uses an OIDC token. No npm token is necessary.
-      id-token: write
 
     steps:
       # The tags give the last released commit and the next version.
@@ -32,16 +30,18 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      # A tag holds the built package. Its parent is the source of that release.
       - name: look for a change since the last release
         id: change
         run: |
-          latest=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
-          if [ -n "$latest" ] && git diff --quiet "$latest" HEAD -- \
+          latest=$(git tag --list 'v*' --sort=-version:refname | head -n 1)
+          if [ -n "$latest" ] && git diff --quiet "$latest^" HEAD -- \
             packages/oxc-config ':!packages/oxc-config/tests'
           then
             echo "No change since $latest."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "previous=${latest:+$(git rev-parse "$latest^")}" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -57,24 +57,32 @@ jobs:
       - if: ${{ steps.change.outputs.changed }}
         run: npm run check && npm run test:oxc
 
-      # A retry after a failed GitHub release finds the version on npm already.
-      - name: publish to npm
-        id: publish
-        if: ${{ steps.change.outputs.changed }}
-        working-directory: packages/oxc-config
-        run: |
-          version=$(cd ../.. && node dev/nextVersion.ts)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [ -n "$(npm view "@mbrevda/oxc-config@$version" version 2>/dev/null)" ]; then
-            echo "$version is already on npm."
-          else
-            npm version --no-git-tag-version --no-workspaces-update "$version"
-            npm publish
-          fi
-
-      - name: make the GitHub release
+      # The notes come first, so a failure to get them leaves no tag behind.
+      - name: write the release notes
         if: ${{ steps.change.outputs.changed }}
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.publish.outputs.version }}
-        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes
+          PREVIOUS: ${{ steps.change.outputs.previous }}
+        run: |
+          node dev/releaseNotes.ts ${PREVIOUS:+"$PREVIOUS"} > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      # A tag without a release would make a retry find no change, so a failure
+      # removes the tag.
+      - name: push the tag and make the GitHub release
+        if: ${{ steps.change.outputs.changed }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          tag="v$(node dev/nextVersion.ts)"
+          dev/tagPackage.sh "${tag#v}"
+          git push origin "refs/tags/$tag"
+          if ! gh release create "$tag" --verify-tag --title "$tag" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+          then
+            git push --delete origin "refs/tags/$tag"
+            exit 1
+          fi

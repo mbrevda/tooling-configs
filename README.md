@@ -19,7 +19,7 @@ Automatic updates are merged directly from the Renovate branch into the default 
 
 ## oxlint and oxfmt
 
-The settings are published to npm as `@mbrevda/oxc-config`, which is described in [its README](packages/oxc-config/README.md).
+The settings are in [`@mbrevda/oxc-config`](packages/oxc-config/README.md), a package that projects install from the Git tags of this repository.
 
 ## Development
 
@@ -31,13 +31,17 @@ npm run check
 npm test
 ```
 
-`npm run check` builds the package, then checks the format, the lint rules, and the types with the built config. `npm test` runs the unit tests, installs the packed package in a temporary project, and runs `renovate-config-validator` on both Renovate files.
+`npm run check` builds the package, then checks the format, the lint rules, and the types with the built config. `npm test` runs the unit tests, installs the package from a Git tag in a temporary project, and runs `renovate-config-validator` on both Renovate files.
 
 Each push to a branch of this repository publishes a preview package to [pkg.pr.new](https://pkg.pr.new). When the branch has a pull request, the preview is linked there as a deployment.
 
 ## Releases
 
-A push to `main` that changes `packages/oxc-config` outside its tests publishes a new version to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), then makes the tag and the GitHub release. Renovate merges non-major Oxc updates when they are seven days old and CI passes, so a new minor or patch version of oxlint leads to a new version of this package without a manual step.
+A push to `main` that changes `packages/oxc-config` outside its tests releases a new version, which is a Git tag and a GitHub release. The tag holds the built package at its root, because npm installs a Git dependency from the root of a repository. The parent of the tagged commit is the commit on `main` that the package was built from.
+
+Renovate merges non-major Oxc updates when they are seven days old and CI passes, so a new minor or patch version of oxlint leads to a new version of this package without a manual step.
+
+The release notes list the commits since the previous release. When `oxlint`, `oxfmt`, or `tsrs` was updated, they also include the upstream release notes of each new version. Renovate copies the notes into the pull requests that it opens in other projects.
 
 The package has the same major and minor version as oxlint. Its patch version is the oxlint patch version times 1000, plus the number of earlier releases for that oxlint version:
 

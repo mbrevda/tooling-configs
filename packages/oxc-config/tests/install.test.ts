@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import {execFile} from 'node:child_process'
-import {mkdtemp, rm, writeFile} from 'node:fs/promises'
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
 import {after, before, describe, test} from 'node:test'
 import {promisify} from 'node:util'
 
-const source = path.resolve(import.meta.dirname, '..')
+const root = path.resolve(import.meta.dirname, '../../..')
 
 const files = {
+  // The setting that npm 12 needs before it installs a Git dependency.
+  '.npmrc': 'allow-git=root\n',
   'example.ts': `const chosen: string = process.argv[2] ?? "none";
 if (chosen === "a") console.log("a");
 else console.log(null);
@@ -52,9 +54,9 @@ async function run(cwd: string, ...args: string[]): Promise<Result> {
   }
 }
 
-// The published package can fail where the workspace does not: a file can be
-// missing from the tarball, and Node refuses TypeScript files in node_modules.
-describe('a project that installs the packed package', () => {
+// The released package can fail where the workspace does not: a file can be
+// missing from the tag, and Node refuses TypeScript files in node_modules.
+describe('a project that installs the package from its Git tag', () => {
   let project = ''
 
   before(async () => {
@@ -64,11 +66,24 @@ describe('a project that installs the packed package', () => {
         await writeFile(path.join(project, name), content)
       }),
     )
-    const packed = await execute(
-      'npm',
-      ['pack', '--silent', '--pack-destination', project],
-      {cwd: source},
+    const repository = path.join(project, 'repository.git')
+    const env = {
+      ...process.env,
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_AUTHOR_NAME: 'Test',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test',
+      GIT_DIR: repository,
+    }
+    await execute('git', ['init', '--quiet', '--bare', repository])
+    const tree = await execute('git', ['write-tree'], {env})
+    const commit = await execute(
+      'git',
+      ['commit-tree', tree.stdout.trim(), '-m', 'source'],
+      {env},
     )
+    await execute('git', ['update-ref', 'HEAD', commit.stdout.trim()], {env})
+    await execute('dev/tagPackage.sh', ['1.2.3'], {cwd: root, env})
     await execute(
       'npm',
       [
@@ -76,7 +91,7 @@ describe('a project that installs the packed package', () => {
         '--no-audit',
         '--no-fund',
         '--prefer-offline',
-        `./${packed.stdout.trim()}`,
+        `git+file://${repository}#v1.2.3`,
       ],
       {cwd: project},
     )
@@ -84,6 +99,17 @@ describe('a project that installs the packed package', () => {
 
   after(async () => {
     await rm(project, {force: true, recursive: true})
+  })
+
+  test('the package has the version of the tag', async () => {
+    const manifest: {scripts?: object; version: string} = JSON.parse(
+      await readFile(
+        path.join(project, 'node_modules/@mbrevda/oxc-config/package.json'),
+        'utf8',
+      ),
+    )
+    assert.equal(manifest.version, '1.2.3')
+    assert.equal(manifest.scripts, undefined)
   })
 
   test('oxlint applies the shared, type-aware and brace rules', async () => {

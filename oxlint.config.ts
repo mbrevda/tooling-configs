@@ -9,6 +9,11 @@ export default mergeConfigs(base, node, {
       rules: {'node/no-top-level-await': 'off'},
     },
     {
+      // Scripts and tests get their settings from the environment.
+      files: ['dev/**/*.ts', '**/*.test.ts'],
+      rules: {'node/no-process-env': 'off'},
+    },
+    {
       // The runner waits for each test, so the tests do not wait for the
       // promises from `test` and `describe`.
       files: ['**/*.test.ts'],
