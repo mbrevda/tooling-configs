@@ -8,6 +8,7 @@
     "helpers:pinGitHubActionDigests"
   ],
   "minimumReleaseAge": "7 days",
+  "automergeType": "branch",
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 6am on monday"]

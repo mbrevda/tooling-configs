@@ -13,7 +13,9 @@ The preset is `default.json`, and Renovate reads it directly from this repositor
 }
 ```
 
-Renovate proposes a dependency update once the new version is seven days old, as set by `minimumReleaseAge`, except for security updates, which are proposed immediately. Non-major development dependencies and GitHub Actions are merged automatically, and every other update waits for a review unless the project sets `automerge` itself.
+Renovate proposes a dependency update once the new version is seven days old, as set by `minimumReleaseAge`, except for security updates, which are proposed immediately. Non-major development dependencies and GitHub Actions are merged automatically, and every other update waits for a review. A project whose tests cover its behavior merges every update, including major versions, with `"automerge": true`.
+
+An automatic merge goes from the Renovate branch to the default branch, and a pull request is opened only when a check fails or stays pending. CI must therefore run on pushes to `renovate/**` branches, because a workflow that runs only on `pull_request` never reports a result for them.
 
 ## oxlint and oxfmt
 
