@@ -7,6 +7,6 @@
     "test": "cd ../.. && renovate-config-validator --strict --no-global default.json renovate.json"
   },
   "devDependencies": {
-    "renovate": "45.47.6"
+    "renovate": "45.49.5"
   }
 }
