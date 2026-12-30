@@ -64,8 +64,13 @@ const LOOPS = [
 // would then re-brace — an endless --fix loop. So we only unwrap what fits.
 const MAX_LINE = 80
 
-function isSingleLine(node: Node): boolean {
-  return node.loc.start.line === node.loc.end.line
+/**
+ * True when the statement is on one line. The final `;` is ignored, because
+ * oxfmt without semicolons puts it at the start of the next line when that line
+ * begins with a character such as `(` or `[`.
+ */
+function isSingleLine(node: Node, getText: GetText): boolean {
+  return !getText(node).replace(/\s*;$/u, '').includes('\n')
 }
 
 /**
@@ -153,11 +158,10 @@ const plugin = {
         // which is the shape this is meant to prevent.
         function checkBody(stmt: Node, body: Node, keyword: string): void {
           const onKeywordLine = body.loc.start.line === stmt.loc.start.line
-          const sole = soleStatement(body, (node) =>
-            context.sourceCode.getText(node),
-          )
+          const getText: GetText = (node) => context.sourceCode.getText(node)
+          const sole = soleStatement(body, getText)
           if (sole) {
-            if (!isSingleLine(sole)) return
+            if (!isSingleLine(sole, getText)) return
             // Everything before the body — `if (x) `, `for (…) ` — must itself
             // be one line, or there is nothing to collapse onto.
             const head = context.sourceCode
@@ -183,7 +187,7 @@ const plugin = {
             return
           }
           if (body.type === 'BlockStatement') return
-          if (onKeywordLine && isSingleLine(body)) return
+          if (onKeywordLine && isSingleLine(body, getText)) return
           context.report({
             fix: wrap(body),
             message: `Expected braces after '${keyword}'.`,
