@@ -24,6 +24,8 @@ tester.run('multi-or-nest', rule('multi-or-nest'), {
     },
   ],
   valid: [
+    // Without semicolons, the `;` of the next line ends the `return`.
+    'function f(a, b) {\n  if (a) return false\n  ;(b)()\n}',
     'if (a) b()',
     // `if (a) const x = 1` is a syntax error, so this rule does not remove
     // the braces. The no-lone-declaration rule reports this code.

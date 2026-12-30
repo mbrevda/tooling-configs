@@ -37,9 +37,11 @@ export {default} from '@mbrevda/tooling-configs/oxfmt'
 A project with its own settings spreads the shared format into its config:
 
 ```ts
-import config from '@mbrevda/tooling-configs/oxfmt'
+import format from '@mbrevda/tooling-configs/oxfmt'
 
-export default {...config, ignorePatterns: ['dist/**']}
+const config = {...format, ignorePatterns: ['dist/**']}
+
+export default config
 ```
 
 ## Vite+
