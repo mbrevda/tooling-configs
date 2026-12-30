@@ -16,6 +16,17 @@
     "automerge": true,
     "schedule": ["before 6am on monday"]
   },
+  "customManagers": [
+    {
+      "description": "Updates a version in a workflow or a shell script that has a `# renovate:` comment on the line before it",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/", "/\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+_VERSION(?:: |=)(?<currentValue>\\S+)"
+      ],
+      "extractVersionTemplate": "^v?(?<version>.*)$"
+    }
+  ],
   "packageRules": [
     {
       "description": "A major version in .node-version stays a major version",
