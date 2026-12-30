@@ -116,6 +116,19 @@ const react: OxlintConfig = {
     ],
     'react/jsx-no-literals': 'off',
     'react/no-multi-comp': 'off',
+    'react/no-unknown-property': [
+      'error',
+      {
+        // The WebMCP form attributes, which the rule reports as unknown by
+        // default.
+        ignore: [
+          'toolautosubmit',
+          'tooldescription',
+          'toolname',
+          'toolparamdescription',
+        ],
+      },
+    ],
     'react/preserve-manual-memoization': 'error',
     'react/purity': 'error',
     'react/refs': 'error',

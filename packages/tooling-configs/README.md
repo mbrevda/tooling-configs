@@ -16,11 +16,11 @@ import {base, mergeConfigs, node} from '@mbrevda/tooling-configs/oxlint'
 export default mergeConfigs(base, node, {ignorePatterns: ['dist/**']})
 ```
 
-| Config  | Contents                                                     |
-| ------- | ------------------------------------------------------------ |
-| `base`  | The rules for every project, with type-aware linting enabled |
-| `node`  | The `node` plugin and the `process` global                   |
-| `react` | The `react` plugin and the filename rule for components      |
+| Config  | Contents                                                                                                 |
+| ------- | -------------------------------------------------------------------------------------------------------- |
+| `base`  | The rules for every project, with type-aware linting enabled                                             |
+| `node`  | The `node` plugin and the `process` global                                                               |
+| `react` | The `react` plugin, the filename rule for components, and the WebMCP form attributes as known properties |
 
 `mergeConfigs` joins lists such as `overrides`, and a later rule replaces an earlier rule with the same name. The `extends` option is not a substitute, because oxlint 1.99 ignores the `env`, `globals`, and `ignorePatterns` of an extended config.
 
