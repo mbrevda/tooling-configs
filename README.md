@@ -1,6 +1,6 @@
 # Tooling configs
 
-This repository holds the tooling configuration that the `mbrevda` projects share: a Renovate preset, and the oxlint and oxfmt settings.
+This repository holds the tooling configuration that the `mbrevda` projects share: Renovate presets, and the oxlint and oxfmt settings.
 
 ## Renovate
 
@@ -28,6 +28,19 @@ VALE_VERSION=3.32.0
 
 Automatic updates are merged directly from the Renovate branch into the default branch, and a pull request is opened only when a check fails or stays pending. CI must therefore run on pushes to `renovate/**` branches, because a workflow that runs only on `pull_request` never reports a result for them. A ruleset that requires pull requests must have the Renovate app on its bypass list.
 
+### Pullfrog
+
+A repository that uses [Pullfrog](https://pullfrog.com) also extends `pullfrog.json`, which keeps Renovate from updating the generated `.github/workflows/pullfrog.yml`:
+
+```json
+{
+  "extends": [
+    "github>mbrevda/tooling-configs",
+    "github>mbrevda/tooling-configs:pullfrog"
+  ]
+}
+```
+
 ## oxlint and oxfmt
 
 The shared settings are published to npm as [`@mbrevda/tooling-configs`](packages/tooling-configs/README.md).
@@ -42,7 +55,7 @@ npm run check
 npm test
 ```
 
-`npm run check` builds the package, then checks the format, the lint rules, and the types with the built config. `npm test` runs the unit tests, installs the packed package in a temporary project, and runs `renovate-config-validator` on both Renovate files.
+`npm run check` builds the package, then checks the format, the lint rules, and the types with the built config. `npm test` runs the unit tests, installs the packed package in a temporary project, and runs `renovate-config-validator` on the Renovate files.
 
 Each push to a branch of this repository publishes a preview package to [pkg.pr.new](https://pkg.pr.new). When the branch has a pull request, the preview is linked there as a deployment.
 

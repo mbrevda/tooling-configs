@@ -29,11 +29,6 @@
   ],
   "packageRules": [
     {
-      "description": "Pullfrog generates and updates this workflow",
-      "matchFileNames": [".github/workflows/pullfrog.yml"],
-      "enabled": false
-    },
-    {
       "description": "A major version in .node-version stays a major version",
       "matchManagers": ["nodenv"],
       "rangeStrategy": "auto"
