@@ -19,6 +19,13 @@ Non-major updates to development dependencies, all updates to GitHub Actions, an
 
 Setting `"automerge": true` merges every update automatically, including major versions, and is meant for projects whose tests cover their behavior.
 
+Renovate updates a version in a workflow or a shell script when a `# renovate:` comment on the line before it names the source. The version must have no leading `v`, and the variable name must end in `_VERSION`:
+
+```sh
+# renovate: datasource=github-releases depName=vale-cli/vale
+VALE_VERSION=3.32.0
+```
+
 Automatic updates are merged directly from the Renovate branch into the default branch, and a pull request is opened only when a check fails or stays pending. CI must therefore run on pushes to `renovate/**` branches, because a workflow that runs only on `pull_request` never reports a result for them. A ruleset that requires pull requests must have the Renovate app on its bypass list.
 
 ## oxlint and oxfmt
