@@ -34,12 +34,14 @@ jobs:
 
       - run: npm run test:oxc
 
-      # pkg.pr.new hosts the package of each commit. Its GitHub App identifies
-      # the run, so no token is needed. A fork does not have the app, so a push
-      # from a fork publishes nothing.
+      # pkg.pr.new hosts the preview packages. Its GitHub App identifies the run,
+      # so no token is needed. A fork does not have the app, so a push from a fork
+      # publishes nothing. `main` publishes no preview, because Renovate merges a
+      # branch by moving `main` to its commit, which already has a preview, and
+      # pkg.pr.new rejects a second package for the same commit.
       - name: start the package deployment
         id: deployment
-        if: ${{ github.repository == 'mbrevda/tooling-configs' }}
+        if: ${{ github.repository == 'mbrevda/tooling-configs' && github.ref != 'refs/heads/main' }}
         uses: chrnorm/deployment-action@500aa6a23c81ffa1acf71072aee3cfa2cc2e556a # v2.0.8
         with:
           token: ${{ github.token }}
@@ -48,7 +50,7 @@ jobs:
           transient-environment: true
 
       - name: pack a preview package
-        if: ${{ github.repository == 'mbrevda/tooling-configs' }}
+        if: ${{ github.repository == 'mbrevda/tooling-configs' && github.ref != 'refs/heads/main' }}
         working-directory: packages/tooling-configs
         run: |
           npm version --no-git-tag-version --no-workspaces-update "0.0.0-$GITHUB_SHA"
@@ -56,7 +58,7 @@ jobs:
 
       - name: publish the preview package
         id: package
-        if: ${{ github.repository == 'mbrevda/tooling-configs' }}
+        if: ${{ github.repository == 'mbrevda/tooling-configs' && github.ref != 'refs/heads/main' }}
         run: |
           npm exec -- pkg-pr-new publish --comment=off --json "$RUNNER_TEMP/pkg-pr-new.json" \
             "$RUNNER_TEMP/mbrevda-tooling-configs-0.0.0-$GITHUB_SHA.tgz"
