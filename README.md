@@ -57,7 +57,7 @@ npm test
 
 `npm run check` builds the package, then checks the format, the lint rules, and the types with the built config. `npm test` runs the unit tests, installs the packed package in a temporary project, and runs `renovate-config-validator` on the Renovate files.
 
-Each push to a branch of this repository publishes a preview package to [pkg.pr.new](https://pkg.pr.new). When the branch has a pull request, the preview is linked there as a deployment.
+Each push to a branch of this repository other than `main` publishes a preview package to [pkg.pr.new](https://pkg.pr.new). When the branch has a pull request, the preview is linked there as a deployment.
 
 ## Releases
 
