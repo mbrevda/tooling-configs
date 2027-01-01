@@ -63,9 +63,9 @@ Each push to a branch of this repository other than `main` publishes a preview p
 
 ## Releases
 
-A push to `main` that changes `packages/tooling-configs` outside its tests publishes a new version to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), then creates a Git tag and a GitHub release.
+The "Release" workflow runs every Wednesday at 06:00 UTC. When `packages/tooling-configs` has changed outside its tests since the last release, the workflow publishes a new version to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), then creates a Git tag and a GitHub release. Running the workflow manually publishes an urgent change or retries a failed release.
 
-Renovate updates `oxlint`, `oxfmt`, and `tsrs` together, once a week on Tuesday, and merges non-major updates when CI passes. Apart from security updates, the Oxc updates lead to at most one release a week, and non-major ones need no manual step.
+Renovate updates `oxlint`, `oxfmt`, and `tsrs` together, and merges non-major updates when CI passes.
 
 Each release raises the version once, by its largest change. An update to `oxlint`, `oxfmt`, or `tsrs` counts as major, minor, or patch by the part of its version that changed. A commit to the package counts by its type:
 
@@ -76,5 +76,3 @@ Each release raises the version once, by its largest change. An update to `oxlin
 | Every other type                      | Patch  |
 
 The release notes list the commits since the previous release. When `oxlint`, `oxfmt`, or `tsrs` was updated, they also include the upstream release notes of each new version. Renovate copies the notes into the pull requests that it opens in other projects.
-
-A failed release is retried by running the "Release" workflow manually.

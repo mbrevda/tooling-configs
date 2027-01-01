@@ -1,11 +1,13 @@
 name: Release
 
-# Each push to main that changes the published files of @mbrevda/tooling-configs
-# publishes a new version. An Oxc update from Renovate is such a push.
+# Publishes `@mbrevda/tooling-configs` once a week, if the package has changed
+# outside its tests since the last release.
 on:
-  push:
-    branches: [main]
-  # Retries a failed release.
+  schedule:
+    # Oxc releases on Mondays, and Renovate merges the update once it is seven
+    # days old, so a run on Wednesday includes the release of the week before.
+    - cron: '0 6 * * 3'
+  # Publishes an urgent change, or retries a failed release.
   workflow_dispatch:
 
 permissions: {}
@@ -54,7 +56,8 @@ jobs:
       - if: ${{ steps.change.outputs.changed }}
         run: npm ci --workspace packages/tooling-configs --include-workspace-root
 
-      # Renovate merges after CI passes, but a direct push does not wait for CI.
+      # The checks run here too, because a CI failure on `main` does not stop this
+      # workflow.
       - if: ${{ steps.change.outputs.changed }}
         run: npm run check && npm run test:oxc
 
