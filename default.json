@@ -38,8 +38,15 @@
       "matchDepTypes": ["devDependencies"],
       "matchUpdateTypes": ["patch", "minor"],
       "matchIsBreaking": false,
-      "groupName": "devDependencies (non-major)",
       "automerge": true
+    },
+    {
+      "description": "Non-major updates of development dependencies share one branch, except for packages that already have a group. Packages from one source repository can require exact versions of each other",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "matchIsBreaking": false,
+      "matchJsonata": ["$not($boolean(groupName))"],
+      "groupName": "devDependencies (non-major)"
     },
     {
       "description": "Non-major updates of production dependencies are merged automatically, except versions below 1.0 and prereleases",
