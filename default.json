@@ -41,6 +41,12 @@
       "automerge": true
     },
     {
+      "description": "Non-major updates of production dependencies are merged automatically",
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
       "description": "GitHub Actions updates are merged automatically, because they affect only CI",
       "matchManagers": ["github-actions"],
       "groupName": "github-actions",

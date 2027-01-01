@@ -15,7 +15,7 @@ The preset is `default.json`, and Renovate reads it directly from this repositor
 
 Renovate proposes a new version once it is seven days old, as set by `minimumReleaseAge`. Security updates and the `mbrevda` packages are exempt and are proposed immediately.
 
-Non-major updates to development dependencies, all updates to GitHub Actions, and the weekly lockfile refresh are merged automatically, and every other update needs a review. The refresh updates indirect dependencies, also to versions that are at least seven days old.
+Non-major updates to production and development dependencies, all updates to GitHub Actions, and the weekly lockfile refresh are merged automatically, and every other update needs a review. The refresh updates indirect dependencies, also to versions that are at least seven days old.
 
 Setting `"automerge": true` merges every update automatically, including major versions, and is meant for projects whose tests cover their behavior.
 
