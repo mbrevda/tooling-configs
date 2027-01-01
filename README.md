@@ -17,6 +17,8 @@ Renovate proposes a new version once it is seven days old, as set by `minimumRel
 
 Non-major updates to production and development dependencies, all updates to GitHub Actions, and the weekly lockfile refresh are merged automatically, and every other update needs a review. Every npm update from a version below 1.0 or from or to a prerelease counts as major, because it can contain breaking changes. The refresh updates indirect dependencies, also to versions that are at least seven days old.
 
+Packages from the same source repository are updated together when Renovate has a group for that repository, such as Storybook or Vite+. The remaining non-major updates to development dependencies share one branch.
+
 Setting `"automerge": true` merges every update automatically, including major versions, and is meant for projects whose tests cover their behavior.
 
 Renovate updates a version in a workflow or a shell script when a `# renovate:` comment on the line before it names the source. The version must have no leading `v`, and the variable name must end in `_VERSION`:
