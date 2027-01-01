@@ -34,16 +34,18 @@
       "rangeStrategy": "auto"
     },
     {
-      "description": "Non-major development dependencies are merged automatically, because they are not shipped",
+      "description": "Non-major development dependencies are merged automatically, because they are not shipped. `matchIsBreaking` excludes versions below 1.0 and prereleases",
       "matchDepTypes": ["devDependencies"],
       "matchUpdateTypes": ["patch", "minor"],
+      "matchIsBreaking": false,
       "groupName": "devDependencies (non-major)",
       "automerge": true
     },
     {
-      "description": "Non-major updates of production dependencies are merged automatically",
+      "description": "Non-major updates of production dependencies are merged automatically, except versions below 1.0 and prereleases",
       "matchDepTypes": ["dependencies"],
       "matchUpdateTypes": ["patch", "minor"],
+      "matchIsBreaking": false,
       "automerge": true
     },
     {
